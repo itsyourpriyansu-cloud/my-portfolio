@@ -227,7 +227,7 @@ html:has(.enter[open]) { overflow: hidden; }
 .curve_safe { stroke: #bdbdb7; stroke-width: 1.5; stroke-dasharray: 4 5; }
 .curve_tag { position: absolute; right: 0; top: 200px; font-size: 13px; color: var(--soft); }
 .curve_tag--fun { top: -14px; color: var(--accent); font-weight: 600; }
-.eras { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 18px; }
+.eras { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 18px; }
 .eras li { position: relative; padding-right: 16px; opacity: .25; transition: opacity .5s; }
 .eras li.is-on { opacity: 1; }
 .eras li::before { content: ''; position: absolute; left: -7px; top: calc(var(--y) * 1px - 256px); width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); scale: 0; transition: scale .5s var(--spring); }

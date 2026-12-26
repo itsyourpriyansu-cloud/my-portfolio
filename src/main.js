@@ -114,8 +114,8 @@ $$('[data-lit]').forEach((line) => {
 setupProcess(still)
 
 /* story: the line climbs through one point per era */
-const heights = [205, 176, 150, 108, 66, 34]
-const points = [...heights.map((y, i) => [i * (1120 / 6), y]), [1120, 8]]
+const heights = [205, 184, 162, 134, 100, 64, 34]
+const points = [...heights.map((y, i) => [i * (1120 / heights.length), y]), [1120, 8]]
 const line = points.reduce((d, [x, y], i) => {
   if (!i) return `M${x} ${y}`
   const [px, py] = points[i - 1], mid = (px + x) / 2
@@ -128,7 +128,7 @@ eras.forEach((li, i) => li.style.setProperty('--y', heights[i] * 0.92))
 if (still) eras.forEach((li) => li.classList.add('is-on'))
 else {
   gsap.fromTo('.curve svg', { clipPath: 'inset(-20px 100% -20px -10px)' }, { clipPath: 'inset(-20px -10% -20px -10px)', ease: 'none',
-    scrollTrigger: { trigger: '.curve', start: 'top 82%', end: 'top 30%', scrub: 0.6, onUpdate: (s) => eras.forEach((li, i) => li.classList.toggle('is-on', s.progress >= i / 6.2 + 0.02)) } })
+    scrollTrigger: { trigger: '.curve', start: 'top 82%', end: 'top 30%', scrub: 0.6, onUpdate: (s) => eras.forEach((li, i) => li.classList.toggle('is-on', s.progress >= i / (eras.length + 0.2) + 0.02)) } })
   gsap.from('.curve_tag', { autoAlpha: 0, x: 20, scrollTrigger: { trigger: '.curve', start: 'top 32%' } })
 }
 

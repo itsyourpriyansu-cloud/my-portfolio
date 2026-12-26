@@ -77,7 +77,7 @@ if (!still) {
 }
 
 /* a tapping hand on everything you can play with, gone once you have */
-const hints = [['.face', 'tap me for magic'], ['.steps', 'tap to see the magic'], ['.art--smile', 'drag me'], ['.phone', 'tap for magic'], ['.demo_stage--type', 'touch for magic'], ['.tabs', 'tap for magic'], ['.hold', 'hold for magic'], ['.desk', 'tap or drag me']]
+const hints = [['.face', 'tap me for magic'], ['.steps', 'tap to see the magic'], ['.art--smile', 'drag me'], ['.phone', 'tap for magic'], ['.demo_stage--type', 'touch for magic'], ['.tabs', 'tap for magic'], ['.hold', 'hold for magic'], ['.board', 'swipe for magic'], ['.desk', 'tap or drag me']]
 hints.forEach(([name, text]) => {
   const el = document.createElement('span'), host = $(name)
   const box = host.closest('.demo_stage') ?? host

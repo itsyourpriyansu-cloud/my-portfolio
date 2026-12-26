@@ -74,8 +74,61 @@ export function setupDemos(still) {
   hold.addEventListener('keyup', release)
   hold.addEventListener('contextmenu', (e) => e.preventDefault())
 
-  // both of these only run while they are on screen
+  /* the board's grain: short strokes that get combed by the pointer and slowly stand up again */
+  const grain = $('.grain'), board = grain.parentElement, pen = grain.getContext('2d'), GAP = 24, HEATS = 6
+  let strokes = [], gw = 0, gh = 0, wave = null, busy = 0, skip = false
+  const comb = { x: -999, y: -999, dx: 0, dy: 0 }
+  function brush() {
+    const now = performance.now()
+    // the slow sway needs only half the frames; touching it gets them all
+    if ((skip = !skip) && now > busy) return
+    const age = wave ? (now - wave.t) / 1000 : 9, ring = age * 620
+    pen.clearRect(0, 0, gw, gh)
+    const paths = Array.from({ length: HEATS + 1 }, () => new Path2D()) // one per shade: thousands of separate strokes are slow
+    for (const s of strokes) {
+      const near = Math.max(0, 1 - Math.hypot(s.x - comb.x, s.y - comb.y) / 150)
+      s.vx += comb.dx * near * 0.05; s.vy += comb.dy * near * 0.05
+      if (age < 2.5) {
+        const dx = s.x - wave.x, dy = s.y - wave.y, d = Math.hypot(dx, dy) || 1, push = Math.max(0, 1 - Math.abs(d - ring) / 60) * (1 - age / 2.5)
+        s.vx += dx / d * push * 0.5; s.vy += dy / d * push * 0.5
+      }
+      s.vx *= 0.955; s.vy *= 0.955
+      const pull = Math.hypot(s.vx, s.vy), limit = pull > 1.6 ? 1.6 / pull : 1
+      s.vx *= limit; s.vy *= limit
+      const rest = 1.1 + Math.sin(s.x / 210 + now / 2600) * 0.45 + Math.cos(s.y / 170 - now / 3100) * 0.45
+      const ax = Math.cos(rest) * 0.55 + s.vx, ay = Math.sin(rest) * 0.55 + s.vy, a = Math.atan2(ay, ax), heat = Math.min(1, Math.max(pull, near * 0.35)), half = 5 + heat * 5
+      const x = Math.cos(a) * half, y = Math.sin(a) * half
+      const path = paths[heat > 0.06 ? Math.ceil(heat * HEATS) : 0]
+      path.moveTo(s.x - x, s.y - y); path.lineTo(s.x + x, s.y + y)
+    }
+    paths.forEach((path, i) => {
+      pen.strokeStyle = i ? `rgba(159,18,48,${0.2 + i / HEATS * 0.75})` : '#c3c3bd'; pen.lineWidth = 1.5 + i / HEATS
+      pen.stroke(path)
+    })
+    comb.dx *= 0.8; comb.dy *= 0.8
+  }
+  new ResizeObserver(() => {
+    const d = Math.min(devicePixelRatio, 2)
+    gw = grain.clientWidth; gh = grain.clientHeight; grain.width = gw * d; grain.height = gh * d
+    pen.setTransform(d, 0, 0, d, 0, 0)
+    strokes = []
+    for (let y = GAP / 2, row = 0; y < gh; y += GAP, row++) for (let x = row % 2 ? GAP : GAP / 2; x < gw; x += GAP) strokes.push({ x, y, vx: 0, vy: 0 })
+    skip = true; brush()
+  }).observe(grain)
+  if (!still) {
+    const spot = (e) => { const b = grain.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
+    board.addEventListener('pointermove', (e) => {
+      const [x, y] = spot(e)
+      if (comb.x > -999) { comb.dx = gsap.utils.clamp(-30, 30, x - comb.x); comb.dy = gsap.utils.clamp(-30, 30, y - comb.y) }
+      comb.x = x; comb.y = y; busy = performance.now() + 1500
+    }, { passive: true })
+    ;['pointerleave', 'pointercancel'].forEach((n) => board.addEventListener(n, () => { comb.x = -999 }))
+    board.addEventListener('pointerdown', (e) => { const [x, y] = spot(e); wave = { x, y, t: performance.now() }; busy = wave.t + 3000 })
+  }
+
+  // these only run while they are on screen
   const whileSeen = (el, fn, first) => ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => { first?.(); gsap.ticker[s.isActive ? 'add' : 'remove'](fn) } })
   if (!still) { whileSeen(stageType, squish, measure); stageType.addEventListener('pointerenter', measure) }
   whileSeen(field, dots)
+  if (!still) whileSeen(grain, brush)
 }

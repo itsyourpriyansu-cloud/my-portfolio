@@ -169,7 +169,31 @@
     <button class="btn" type="button" autofocus>Come on in</button>
     <p class="mono">music starts when you do</p>
   </dialog>
-  <button class="pill sound" type="button" aria-label="Music" aria-pressed="false" data-sound="/audio/besame-otra-vez-v4.mp3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.7 12.5v-5" /><path d="M5.8 16.3V3.7" /><path d="M10 18.3V1.7" /><path d="M14.2 16.3V3.7" /><path d="M18.3 12.5v-5" /></svg></button>
+  <button class="pill disc" type="button" popovertarget="player" aria-label="Music, pick a song"><span class="vinyl" aria-hidden="true"><i></i><svg viewBox="0 0 40 80"><path d="M28 10v34l-9 17" /><path class="arm_head" d="M20 58l-4 8" /><circle cx="28" cy="10" r="6" /></svg></span></button>
+  <div class="player" id="player" popover role="dialog" aria-label="Music player" data-lenis-prevent>
+    <div class="player_now">
+      <span class="vinyl" aria-hidden="true"><i></i><svg viewBox="0 0 40 80"><path d="M28 10v34l-9 17" /><path class="arm_head" d="M20 58l-4 8" /><circle cx="28" cy="10" r="6" /></svg></span>
+      <div class="player_info"><small class="mono player_count"></small><strong class="player_song"></strong><span class="player_by"></span>
+        <div class="player_keys">
+          <button class="pill" type="button" data-step="-1" aria-label="Previous song"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 4v12l-9-6zM4 4h2.4v12H4z" /></svg></button>
+          <button class="pill player_play" type="button" aria-label="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="is-play" d="M6 3.5v13l10.5-6.5z" /><path class="is-pause" d="M5 4h3.6v12H5zM11.4 4H15v12h-3.6z" /></svg></button>
+          <button class="pill" type="button" data-step="1" aria-label="Next song"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v12l9-6zM13.6 4H16v12h-2.4z" /></svg></button>
+        </div>
+      </div>
+    </div>
+    <!-- songs play in this order -->
+    <ol class="player_list">
+      <li><button type="button" data-song="/audio/besame-otra-vez-v4.mp3"><b>Bésame Otra Vez</b><small>DY</small></button></li>
+      <li><button type="button" data-song="/audio/judi-jodi.mp3"><b>Judi Jodi</b><small>A.R. Rahman</small></button></li>
+      <li><button type="button" data-song="/audio/gears.mp3"><b>Gears</b><small>Arjan Dhillon</small></button></li>
+      <li><button type="button" data-song="/audio/aadat.mp3"><b>Aadat</b><small>Atif Aslam</small></button></li>
+      <li><button type="button" data-song="/audio/oorum-blood.mp3"><b>Oorum Blood</b><small>Sai Abhyankkar</small></button></li>
+      <li><button type="button" data-song="/audio/annakiliye.mp3"><b>Annakiliye</b><small>Afterglow</small></button></li>
+      <li><button type="button" data-song="/audio/light-switch.mp3"><b>Light Switch</b><small>Charlie Puth</small></button></li>
+      <li><button type="button" data-song="/audio/shiv-tandav-stotram.mp3"><b>Shiv Tandav Stotram</b><small>Shankar Mahadevan</small></button></li>
+      <li><button type="button" data-song="/audio/god-mode.mp3"><b>God Mode</b><small>Sai Abhyankkar</small></button></li>
+    </ol>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

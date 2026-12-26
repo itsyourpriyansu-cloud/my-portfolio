@@ -42,12 +42,37 @@ mail.addEventListener('click', async () => {
 mail.setAttribute('aria-label', `Copy ${mail.dataset.copy}`)
 
 /* music: starts with the page. Most browsers block sound until a click, so then a welcome screen asks for one */
-const sound = $('[data-sound]'), audio = Object.assign(new Audio(sound.dataset.sound), { loop: true })
-const wake = (e) => { if (!sound.contains(e.target)) play() } // the button has its own handler
+const songs = $$('[data-song]'), list = $('.player_list'), keys = $('.player_play'), audio = new Audio(songs[0].dataset.song)
+const labels = ['var(--accent)', '#f2a71b', 'var(--pink)', 'var(--green)', '#e8562a']
+let song = 0, misses = 0
+const wake = (e) => { if (!e.target.closest('.disc, .player')) play() } // the player has its own buttons
 const wakers = ['pointerup', 'keydown']
 const play = () => audio.play().then(() => wakers.forEach((n) => removeEventListener(n, wake)), () => {})
-;['play', 'pause'].forEach((n) => audio.addEventListener(n, () => sound.setAttribute('aria-pressed', !audio.paused)))
-sound.addEventListener('click', () => (audio.paused ? play() : audio.pause()))
+const toggle = () => (audio.paused ? play() : audio.pause())
+const reveal = () => list.scrollTo({ top: songs[song].offsetTop - list.clientHeight / 2 + 24 })
+const show = () => {
+  songs.forEach((b, i) => b.setAttribute('aria-current', i === song))
+  $('.player_count').textContent = `Song ${song + 1} of ${songs.length}`
+  $('.player_song').textContent = $('b', songs[song]).textContent
+  $('.player_by').textContent = $('small', songs[song]).textContent
+  $$('.vinyl').forEach((v) => v.style.setProperty('--label', labels[song % labels.length]))
+  reveal()
+}
+// always the same player: phones block sound from a new one
+const pick = (n) => { song = (n + songs.length) % songs.length; audio.src = songs[song].dataset.song; show(); play() }
+;['play', 'pause'].forEach((n) => audio.addEventListener(n, () => {
+  document.documentElement.classList.toggle('is-playing', !audio.paused)
+  keys.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause')
+}))
+audio.addEventListener('ended', () => pick(song + 1))
+audio.addEventListener('playing', () => { misses = 0 })
+audio.addEventListener('error', () => { if (++misses < songs.length) pick(song + 1) }) // skip a song that will not load, but never loop forever
+audio.addEventListener('timeupdate', () => $$('.vinyl').forEach((v) => v.style.setProperty('--at', audio.currentTime / audio.duration || 0))) // the arm travels inwards
+keys.addEventListener('click', toggle)
+$$('[data-step]').forEach((b) => b.addEventListener('click', () => pick(song + +b.dataset.step)))
+songs.forEach((b, i) => b.addEventListener('click', () => (i === song ? toggle() : pick(i))))
+$('.player').addEventListener('toggle', reveal)
+show()
 wakers.forEach((n) => addEventListener(n, wake))
 play()
 // still paused means the browser refused; its error can come late, and a slow download must not hold the page up
@@ -77,7 +102,7 @@ if (!still) {
 }
 
 /* a tapping hand on everything you can play with, gone once you have */
-const hints = [['.face', 'tap me for magic'], ['.steps', 'tap to see the magic'], ['.art--smile', 'drag me'], ['.phone', 'tap for magic'], ['.demo_stage--type', 'touch for magic'], ['.tabs', 'tap for magic'], ['.hold', 'hold for magic'], ['.board', 'swipe for magic'], ['.desk', 'tap or drag me']]
+const hints = [['.face', 'tap me for magic'], ['.steps', 'tap to see the magic'], ['.art--smile', 'drag me'], ['.phone', 'tap for magic'], ['.demo_stage--type', 'touch for magic'], ['.tabs', 'tap for magic'], ['.hold', 'hold for magic'], ['.board', 'swipe for magic'], ['.desk', 'tap or drag me'], ['.disc', '']]
 hints.forEach(([name, text]) => {
   const el = document.createElement('span'), host = $(name)
   const box = host.closest('.demo_stage') ?? host

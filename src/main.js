@@ -45,12 +45,13 @@ mail.setAttribute('aria-label', `Copy ${mail.dataset.copy}`)
 const sound = $('[data-sound]'), audio = Object.assign(new Audio(sound.dataset.sound), { loop: true })
 const wake = (e) => { if (!sound.contains(e.target)) play() } // the button has its own handler
 const wakers = ['pointerup', 'keydown']
-const play = () => audio.play().then(() => wakers.forEach((n) => removeEventListener(n, wake)), (e) => e.name === 'NotAllowedError')
+const play = () => audio.play().then(() => wakers.forEach((n) => removeEventListener(n, wake)), () => {})
 ;['play', 'pause'].forEach((n) => audio.addEventListener(n, () => sound.setAttribute('aria-pressed', !audio.paused)))
 sound.addEventListener('click', () => (audio.paused ? play() : audio.pause()))
 wakers.forEach((n) => addEventListener(n, wake))
-// a refusal comes back at once; a slow download must not hold the page up
-if (await Promise.race([play(), new Promise((r) => setTimeout(r, 300))])) {
+play()
+// still paused means the browser refused; its error can come late, and a slow download must not hold the page up
+if (audio.paused) {
   const enter = $('.enter')
   enter.showModal()
   await new Promise((done) => {

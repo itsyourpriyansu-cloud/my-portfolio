@@ -61,7 +61,7 @@ if (audio.paused) {
 }
 
 /* hero */
-const words = ['⌘Z', 'v7_final_final', '8pt', 'npm run fun', 'aha!', '{ }', '</>', '#1f3dff', 'A/B', 'auto layout', 'AA ✓', 'git push', '1px more', ':hover', '60fps', 'why?', '=>', 'ease-out', 'Aa', 'ship it']
+const words = ['⌘Z', 'v7_final_final', '8pt', 'npm run fun', 'aha!', '{ }', '</>', '#9f1230', 'A/B', 'auto layout', 'AA ✓', 'git push', '1px more', ':hover', '60fps', 'why?', '=>', 'ease-out', 'Aa', 'ship it']
 const bits = words.map((text, i) => {
   const el = document.createElement('span'), left = i % 2 === 0
   const x = left ? 2 + ((i * 37) % 27) : 71 + ((i * 41) % 25), y = 30 + ((i * 53) % 64), depth = 0.3 + ((i * 29) % 70) / 100
@@ -76,10 +76,23 @@ if (!still) {
   addEventListener('pointermove', (e) => { if (scrollY < innerHeight * 3) move.forEach((to, i) => to((0.5 - e.clientX / innerWidth) * 50 * bits[i].depth)) }, { passive: true })
 }
 
+/* a tapping hand on everything you can play with, gone once you have */
+const hints = [['.face', 'tap me for magic'], ['.steps', 'tap to see the magic'], ['.art--smile', 'drag me'], ['.phone', 'tap for magic'], ['.demo_stage--type', 'touch for magic'], ['.tabs', 'tap for magic'], ['.hold', 'hold for magic'], ['.desk', 'tap or drag me']]
+hints.forEach(([name, text]) => {
+  const el = document.createElement('span'), host = $(name)
+  const box = host.closest('.demo_stage') ?? host
+  el.className = `tap tap--${name.replace(/\W+/g, '')}`
+  el.ariaHidden = true
+  if (name === '.face') el.dataset.hero = 'a' // leaves with the rest of the first screen
+  el.innerHTML = `<i></i><svg viewBox="0 0 24 24"><path d="M9 11.5V4.6a1.6 1.6 0 0 1 3.2 0v5.2l5 1c1.3.3 2.1 1.4 1.9 2.7l-.7 4.3a4 4 0 0 1-4 3.4h-2.3a4 4 0 0 1-3.3-1.7l-3.5-5.1a1.5 1.5 0 0 1 2.3-1.9z"/></svg><b class="hand">${text}</b>`
+  box.append(el)
+  ;['pointerdown', 'keydown'].forEach((n) => host.addEventListener(n, () => el.remove(), { once: true }))
+})
+
 const face = await document.fonts.load('700 10px JetBrains').then(() => createFace($('.face canvas'), still))
 if (!still) {
   gsap.from('.hero_title:not(.hero_title--b), .hero_sub', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' })
-  gsap.from('.face_note, .face_hi', { scale: 0.4, autoAlpha: 0, duration: 0.7, stagger: 0.15, delay: 1.1, ease: 'back.out(2)' })
+  gsap.from('.face_note, .face_hi, .tap--face', { scale: 0.4, autoAlpha: 0, duration: 0.7, stagger: 0.15, delay: 1.1, ease: 'back.out(2)' })
   const state = { p: 0 }
   gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: true } })
     .fromTo('[data-hero="a"]', { opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -40px', duration: 0.2, immediateRender: false }, 0.02)
@@ -90,7 +103,7 @@ if (!still) {
 }
 const hellos = ['Hi, I’m Priyansu', 'Namaste!', 'Hey hey!', 'You clicked. Nice.', 'Tickles!']
 let hello = 0
-$('.face_hi').addEventListener('click', () => { $('[data-hi]').textContent = hellos[++hello % hellos.length]; face.ripple() })
+$('.face').addEventListener('click', () => { $('[data-hi]').textContent = hellos[++hello % hellos.length]; face.ripple() })
 
 /* intro */
 $$('[data-lit]').forEach((line) => {

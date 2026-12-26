@@ -22,7 +22,7 @@ const APP = `<div class="app_side"><b>tiffin</b><span>Today</span><span>Menu</sp
 <svg class="meal" viewBox="0 0 90 90"><rect x="18" y="14" width="54" height="22" rx="7" fill="#ffd23f"/><rect x="14" y="36" width="62" height="22" rx="7" fill="#ee2a7b"/><rect x="18" y="58" width="54" height="22" rx="7" fill="#a5db36"/><path d="M32 14V8a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v6" fill="none" stroke="#141414" stroke-width="4"/></svg></div>
 <div class="box"><small>Ravi is cycling over</small><strong style="font-size:2em">2.1 km away</strong><div class="track"><span>Cooked</span><span>Packed</span><span>Riding</span><span>Yum</span></div></div>
 <div class="box"><small>Lunches this week</small><strong>5 of 5</strong><div class="bars"><i style="--v:62"></i><i style="--v:78"></i><i style="--v:55"></i><i style="--v:88"></i><i style="--v:100"></i><i style="--v:22"></i><i style="--v:14"></i></div></div>
-<div class="box box--blue"><small>Same again next week?</small><strong>Set it once, eat all week.</strong><div class="row"><span>Repeat my week</span></div></div></div>`
+<div class="box box--accent"><small>Same again next week?</small><strong>Set it once, eat all week.</strong><div class="row"><span>Repeat my week</span></div></div></div>`
 
 export function setupProcess(still) {
   const $ = (s) => document.querySelector(`.process ${s}`)

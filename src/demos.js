@@ -58,7 +58,7 @@ export function setupDemos(still) {
     for (let y = 11; y < h; y += 22) for (let x = 11; x < w; x += 22) {
       const dist = Math.hypot(x - w / 2, y - h / 2), near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / 100)
       const heat = Math.max(near, charge.p * Math.max(0, 1.25 - dist / 190), ring < 700 ? Math.max(0, 1 - Math.abs(dist - ring) / 46) : 0)
-      ctx.fillStyle = heat > 0.06 ? `rgba(31,61,255,${Math.min(1, 0.2 + heat)})` : '#dcdcd8'
+      ctx.fillStyle = heat > 0.06 ? `rgba(159,18,48,${Math.min(1, 0.2 + heat)})` : '#dcdcd8'
       ctx.beginPath(); ctx.arc(x, y, 1 + Math.min(1, heat) * 3.2, 0, 7); ctx.fill()
     }
   }
